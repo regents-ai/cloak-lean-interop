@@ -237,7 +237,7 @@ impl DaisugiMempoolWrapper {
                 (hash, bytes)
             })
             .collect();
-        encoded_txs.sort_by(|a, b| a.0.cmp(&b.0));
+        encoded_txs.sort_by_key(|a| a.0);
         for pair in encoded_txs.windows(2) {
             if pair[0].0 == pair[1].0 {
                 return Err(InteropError::InvalidEnvelope(

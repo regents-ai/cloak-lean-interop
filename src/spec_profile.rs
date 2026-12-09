@@ -9,6 +9,14 @@ use sha3::{Digest, Keccak256};
 
 use crate::InteropError;
 
+/// Distinct Daisugi `devnet-0` contract roles (never conflated):
+/// - `EIP8141_EXPIRY_VERIFIER`: EIP-8141 expiry predeploy (`verifier_id_hex`).
+/// - `DAISUGI_NATIVE_LEAN_SPHINCS_VERIFIER`: on-chain EVM `LeanSPHINCS` verifier (`0xde12c640`).
+/// - `EIP8250_NONCE_MANAGER`: EIP-8250 keyed-nonce predeploy.
+pub const EIP8141_EXPIRY_VERIFIER: &str = "0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf";
+pub const DAISUGI_NATIVE_LEAN_SPHINCS_VERIFIER: &str = "0x6965C62Ad830067492f1b5528AAeF376a4AC4f76";
+pub const EIP8250_NONCE_MANAGER: &str = "0x8250968C12e01A19d6F667b9B2F3b3A4d0e51cB7";
+
 /// Explicit zero-knowledge / hiding posture of a protocol profile.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -26,6 +34,14 @@ pub enum HidingMode {
 impl HidingMode {
     pub const fn is_zero_knowledge(self) -> bool {
         matches!(self, Self::ZkWhirGf128V1)
+    }
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::NonZkPrototypeGf192 => "non_zk_prototype_gf192",
+            Self::ZkWhirGf128V1 => "zk_whir_gf128_v1",
+            Self::SignatureAggregationOnly => "signature_aggregation_only",
+        }
     }
 }
 
@@ -158,7 +174,8 @@ impl SpecFingerprint {
             max_statements_per_tx: 4,
             max_statements_per_wrapper: 1024,
             statement_gas_budget: 60_000,
-            artifact_manifest_digest: "keccak256:leanpcs-pr15-db77697f-gf192-nonzk-proto".to_string(),
+            artifact_manifest_digest: "keccak256:leanpcs-pr15-db77697f-gf192-nonzk-proto"
+                .to_string(),
         }
     }
 
@@ -188,7 +205,8 @@ impl SpecFingerprint {
     /// Canonical Keccak-256 commitment over the complete pinned bundle so any single
     /// constant drift (commit, scheme byte, gas cap, hiding mode, or genesis) is detected.
     pub fn canonical_digest(&self) -> [u8; 32] {
-        let encoded = serde_json::to_vec(self).expect("SpecFingerprint serialization is infallible");
+        let encoded =
+            serde_json::to_vec(self).expect("SpecFingerprint serialization is infallible");
         let mut hasher = Keccak256::new();
         hasher.update(b"cloak-spec-fingerprint-v1:");
         hasher.update(&encoded);
@@ -214,6 +232,18 @@ impl SpecFingerprint {
         Ok(())
     }
 
+    /// Rejects any caller-forged `SpecFingerprint.hiding_mode` that contradicts a prover's
+    /// compile-time hiding capability.
+    pub fn assert_compiled_hiding_mode(&self, compiled: HidingMode) -> Result<(), InteropError> {
+        if self.hiding_mode != compiled {
+            return Err(InteropError::SpecMismatch {
+                expected: format!("compiled hiding_mode {}", compiled.as_str()),
+                actual: format!("caller spec hiding_mode {}", self.hiding_mode.as_str()),
+            });
+        }
+        Ok(())
+    }
+
     /// Evaluates hard production gates — returns unsatisfied gate descriptions.
     pub fn unsatisfied_production_gates(&self) -> Vec<&'static str> {
         let mut gaps = Vec::new();
@@ -221,7 +251,9 @@ impl SpecFingerprint {
             gaps.push("PCS is not yet frozen ZK-WHIR over GF(2^128)");
         }
         if self.interoperating_execution_clients < 2 {
-            gaps.push("Fewer than 2 independent execution clients interoperate on this exact profile");
+            gaps.push(
+                "Fewer than 2 independent execution clients interoperate on this exact profile",
+            );
         }
         gaps.push("Independent third-party cryptographic review of leanVM/leanPCS not complete");
         gaps.push("Cloak wallet Phase 5 integration & key-lifecycle audit not complete");

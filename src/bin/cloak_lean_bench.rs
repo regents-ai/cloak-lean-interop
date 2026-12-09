@@ -6,8 +6,7 @@
 //! plus raw per-run timings, cold/warm separation, explicit `hiding_mode`, and peak RSS.
 
 use std::{
-    env,
-    fs,
+    env, fs,
     path::PathBuf,
     time::{Instant, SystemTime, UNIX_EPOCH},
 };
@@ -45,6 +44,7 @@ struct CspBenchmarkEntry {
     parameter_set: String,
     hiding_mode: String,
     is_zero_knowledge: bool,
+    evidence_level: String,
     security_bits_target: u32,
     runs: usize,
     cold_prove_ms: f64,
@@ -159,7 +159,9 @@ fn main() {
     let mut verify_ms = Vec::with_capacity(runs);
     for r in 0..runs {
         let req_i = PrototypeKeccakMerkleProver::synthetic_depth32_fixture(100 + r as u64);
-        let b = prover.prove_membership(&req_i).expect("warm prototype proof");
+        let b = prover
+            .prove_membership(&req_i)
+            .expect("warm prototype proof");
         warm_prove_ms.push(b.prove_time_us as f64 / 1000.0);
         verify_ms.push(b.verify_time_us as f64 / 1000.0);
     }
@@ -171,6 +173,7 @@ fn main() {
         parameter_set: "leanpcs-pr15-gf192-prototype".to_string(),
         hiding_mode: "non_zk_prototype_gf192".to_string(),
         is_zero_knowledge: false,
+        evidence_level: cold_bundle.evidence.level.as_str().to_string(),
         security_bits_target: 128,
         runs,
         cold_prove_ms: cold_bundle.prove_time_us as f64 / 1000.0,
@@ -199,6 +202,7 @@ fn main() {
         parameter_set: "leanpcs-pr15-whir-rate1_2-n15-nonzk".to_string(),
         hiding_mode: "non_zk_prototype_gf192".to_string(),
         is_zero_knowledge: false,
+        evidence_level: whir_n15.evidence_level.as_str().to_string(),
         security_bits_target: 128,
         runs: 1,
         cold_prove_ms: (whir_n15.commit_time_us + whir_n15.open_time_us) as f64 / 1000.0,

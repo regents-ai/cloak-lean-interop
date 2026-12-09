@@ -1,0 +1,49 @@
+{
+  "cargoLockSha256": "9c9e22e5732ac8b3319f4055821acbdc81e961e6fd7bda14912b2f8603dc42a9",
+  "enabledFeatures": [
+    "bench-harness",
+    "daisugi-profile",
+    "default",
+    "leanpcs-proto",
+    "leanpcs-whir",
+    "leanvm-native",
+    "local-verifier",
+    "spec-profiles"
+  ],
+  "fileChecksumsSha256": {
+    ".github/workflows/ci.yml": "9aef3b49e762967cb6cf1d187262e721204587b3ac9f51db7fccb87bcc30ed30",
+    "Cargo.lock": "9c9e22e5732ac8b3319f4055821acbdc81e961e6fd7bda14912b2f8603dc42a9",
+    "Cargo.toml": "39359772d3971ebcc47a43c2e8766238f1dc85ff5b53389aed4bacc216c25162",
+    "LICENSE-APACHE": "0d541a684a2ba49a12e117f7c76b534ac4ddd73242b67c3589b63cf30b60fcad",
+    "LICENSE-MIT": "216c2e1a3aae92b8ee84a663011bcc0f5370b94bae3f596598d7f10b1a54ebdb",
+    "README.md": "57eeb119b403b3d3f7e50f2df9462d32eac0fa2667a8aafb7210bb86d574656c",
+    "benchmarks/linux-x86_64-bench.json": "33a37b62064258683356adc57c980fcd0b6f82fed9e8b4f744b939c99e4a01d6",
+    "benchmarks/macos-aarch64-ci-3core-bench.json": "bba4c1c61c49bf54f0e1800358c009d0f437f09ead0785bc7cfc58cd8fd4a583",
+    "benchmarks/macos-apple-silicon-16core-bench.json": "efd579244698553e562d262394f9a0ee5d8b02c32bbbf4a0f46ab123256be2ca",
+    "benchmarks/windows-x86_64-avx2-bench.json": "96c0f568a9af8065d1162be5fc3503e2b63541a805d28a519e141a87c08eb1ef",
+    "fixtures/manifest.json": "5b9bc5b98e6d980916503e8b99a119a603da10b8955a195d120f959a52586b5f",
+    "rust-toolchain.toml": "5d959dfcc98b53886ee772ba216c4f9a1b31f093b46b5b263c0d084af54e821d",
+    "src/aggregator.rs": "2ca0167d2f35079e01c0fd03c243c0110c7b50b675adf4f94bf9c03b138f4024",
+    "src/auth_pq.rs": "cf0e6b0ebeb61cd4fe186674b31657d5d266c83260a1ac8ea5d69b96c793ec03",
+    "src/bin/cloak_lean_bench.rs": "4d81277033f767d6c7dfe732f8e65fbf8b840c7986c2007d4a7f4bbbedda70a9",
+    "src/clear_sign.rs": "8f4800f6149adb0ab768aea62f6911226cda71d8fe70fb3b1b7535d4bc47c51c",
+    "src/daisugi_rlp.rs": "df43d273fa0c7ac5aa4a4d9505893525e71d54534ad18519ab638bb9b875c620",
+    "src/derivation.rs": "d2bf4b0b56833cd909bc08df73f8c30bc8340eee16b7240801efddf0164818e2",
+    "src/envelope.rs": "7fa221733ff17172bd9e9eb741dfc4599549119d4cc1229160e578d7c1eebc00",
+    "src/lib.rs": "dbe2d92756165dd57d90856b9269f140d8e0e98d7b79ff13904d42fd4ef6fcd0",
+    "src/prover.rs": "b213222a2a3d8762e723de89e82acf024d569f38c76d0f617614f26c12103ae1",
+    "src/spec_profile.rs": "080c4a9251a9a7be984d27736cd28badd5357595f65016804b9abfcaa4358ad6",
+    "src/traits.rs": "39428853a2a8ac280ed1067662958d2e4c99092c53dd2beb188e8bf7df6c5147",
+    "src/verifier.rs": "c8c3735fe209ff74ec088bf51c15a02c37b9fc46cbe53688e58c402c0db987aa",
+    "tests/conformance.rs": "70795384d1313cd79b41aa3c74484a072832cdb6bd4fc41702961b9c6b2f0536",
+    "tests/daisugi_live.rs": "03b2e49491820c590f3a735cf544773801a31cfea65c04fe8704b35e24b337bc"
+  },
+  "pinnedRevs": {
+    "lean_sphincs": "5e77be1c5fc2d4dbade2092993260b10bae593ae",
+    "pcs_claim": "db77697f4c3308ff182c6b7ee11f7b525db2f937",
+    "primitives": "db77697f4c3308ff182c6b7ee11f7b525db2f937",
+    "verifier": "db77697f4c3308ff182c6b7ee11f7b525db2f937"
+  },
+  "schema": "cloak-lean-interop/export-manifest/v1",
+  "sourceCommitSha": "07ab981a104eaafe38c30bb386594fb1999a9e70"
+}

@@ -81,12 +81,23 @@ async fn live_daisugi_devnet_0_matches_pinned_spec_genesis_predeploys_and_rlp_wr
     assert!(head_num > 320, "head={head_num}");
 
     // 4. Both EIP-8141 & EIP-8250 genesis predeploys match exact byte-for-byte code.
-    let expiry_code =
-        rpc_call(&client, "eth_getCode", json!([EIP8141_EXPIRY_VERIFIER, "latest"])).await;
-    assert_eq!(expiry_code["result"].as_str(), Some(EIP8141_EXPIRY_BYTECODE));
+    let expiry_code = rpc_call(
+        &client,
+        "eth_getCode",
+        json!([EIP8141_EXPIRY_VERIFIER, "latest"]),
+    )
+    .await;
+    assert_eq!(
+        expiry_code["result"].as_str(),
+        Some(EIP8141_EXPIRY_BYTECODE)
+    );
 
-    let nonce_code =
-        rpc_call(&client, "eth_getCode", json!([EIP8250_NONCE_MANAGER, "latest"])).await;
+    let nonce_code = rpc_call(
+        &client,
+        "eth_getCode",
+        json!([EIP8250_NONCE_MANAGER, "latest"]),
+    )
+    .await;
     assert_eq!(nonce_code["result"].as_str(), Some(EIP8250_NONCE_BYTECODE));
 
     // 5. Malformed non-RLP payload MUST fail at the RLP decoder.
@@ -117,8 +128,12 @@ async fn live_daisugi_devnet_0_matches_pinned_spec_genesis_predeploys_and_rlp_wr
 
     // Query live balance & nonce on Daisugi devnet-0.
     let bal_resp = rpc_call(&client, "eth_getBalance", json!([sender_hex, "latest"])).await;
-    let nonce_resp =
-        rpc_call(&client, "eth_getTransactionCount", json!([sender_hex, "latest"])).await;
+    let nonce_resp = rpc_call(
+        &client,
+        "eth_getTransactionCount",
+        json!([sender_hex, "latest"]),
+    )
+    .await;
     let live_nonce = nonce_resp["result"]
         .as_str()
         .and_then(|h| u64::from_str_radix(h.trim_start_matches("0x"), 16).ok())
@@ -312,8 +327,19 @@ async fn live_daisugi_devnet_0_broadcasts_and_mines_funded_eip8141_eip8250_frame
         }
         tokio::time::sleep(std::time::Duration::from_secs(2)).await;
     }
-    eprintln!("Daisugi devnet-0 MINED receipt:\n{}", serde_json::to_string_pretty(&receipt).unwrap());
+    eprintln!(
+        "Daisugi devnet-0 MINED receipt:\n{}",
+        serde_json::to_string_pretty(&receipt).unwrap()
+    );
     assert!(!receipt.is_null(), "tx {tx_hash} was not mined within 60s");
-    assert_eq!(receipt["status"].as_str(), Some("0x1"), "tx reverted: {receipt}");
-    assert_eq!(receipt["type"].as_str(), Some("0x6"), "expected type 0x6 FrameTx receipt");
+    assert_eq!(
+        receipt["status"].as_str(),
+        Some("0x1"),
+        "tx reverted: {receipt}"
+    );
+    assert_eq!(
+        receipt["type"].as_str(),
+        Some("0x6"),
+        "expected type 0x6 FrameTx receipt"
+    );
 }

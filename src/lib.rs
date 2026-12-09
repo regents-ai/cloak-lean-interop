@@ -20,6 +20,11 @@ pub mod spec_profile;
 pub mod traits;
 pub mod verifier;
 
+pub use traits::{EvidenceLevel, HidingAttestation, ProofClass, VerificationEvidence};
+
+#[cfg(feature = "leanvm-native")]
+pub use lean_sphincs;
+
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
@@ -83,10 +88,7 @@ pub enum InteropError {
     InvalidKeyType(String),
     DerivationPolicyViolation(String),
     StatefulReservationRequired(String),
-    SpecMismatch {
-        expected: String,
-        actual: String,
-    },
+    SpecMismatch { expected: String, actual: String },
     NonZkPrototypeGuard(String),
     IncompleteRecovery(String),
     InvalidEnvelope(String),
@@ -95,6 +97,11 @@ pub enum InteropError {
     ReviewMutationDetected(String),
     WitnessEgressBlocked(String),
     InvalidSignature(String),
+    NativeVerifierUnavailable(String),
+    InsufficientEvidence {
+        required: EvidenceLevel,
+        actual: EvidenceLevel,
+    },
     AggregateVerificationFailed(String),
     LifecycleTransitionInvalid(String),
     TransportError(String),
@@ -110,7 +117,10 @@ impl fmt::Display for InteropError {
                 write!(f, "stateful pre-sign reservation required: {m}")
             }
             Self::SpecMismatch { expected, actual } => {
-                write!(f, "spec fingerprint mismatch: expected {expected}, got {actual}")
+                write!(
+                    f,
+                    "spec fingerprint mismatch: expected {expected}, got {actual}"
+                )
             }
             Self::NonZkPrototypeGuard(m) => write!(f, "non-ZK prototype guard refused: {m}"),
             Self::IncompleteRecovery(m) => write!(f, "incomplete wallet recovery: {m}"),
@@ -122,6 +132,15 @@ impl fmt::Display for InteropError {
             Self::ReviewMutationDetected(m) => write!(f, "review-to-sign mutation detected: {m}"),
             Self::WitnessEgressBlocked(m) => write!(f, "witness egress blocked: {m}"),
             Self::InvalidSignature(m) => write!(f, "invalid signature: {m}"),
+            Self::NativeVerifierUnavailable(m) => {
+                write!(f, "native cryptographic verifier unavailable: {m}")
+            }
+            Self::InsufficientEvidence { required, actual } => write!(
+                f,
+                "insufficient verification evidence: required {}, got {}",
+                required.as_str(),
+                actual.as_str()
+            ),
             Self::AggregateVerificationFailed(m) => {
                 write!(f, "aggregate proof verification failed: {m}")
             }

@@ -60,9 +60,9 @@ impl PcsOpeningClaim {
         }
         let mut h = Keccak256::new();
         h.update(b"leanpcs/claim/v1");
-        h.update(&(self.commitment.len() as u32).to_be_bytes());
+        h.update((self.commitment.len() as u32).to_be_bytes());
         h.update(&self.commitment);
-        h.update(&(self.eval_point.len() as u32).to_be_bytes());
+        h.update((self.eval_point.len() as u32).to_be_bytes());
         for coord in &self.eval_point {
             h.update(coord);
         }
@@ -108,7 +108,7 @@ impl LeanPcsProofFrame {
         }
         let mut h = Keccak256::new();
         h.update(b"leanpcs/statement/v1");
-        h.update(&(claims.len() as u32).to_be_bytes());
+        h.update((claims.len() as u32).to_be_bytes());
         for claim in claims {
             h.update(claim.canonical_digest()?);
         }
@@ -130,8 +130,8 @@ impl LeanPcsProofFrame {
     pub fn verify_precheck(&self) -> Result<(), InteropError> {
         // Reject zero or Ethereum precompile range (0x01..=0x1ff).
         let is_zero = self.piop_address.iter().all(|&b| b == 0);
-        let is_precompile =
-            self.piop_address[..18].iter().all(|&b| b == 0) && u16::from_be_bytes([self.piop_address[18], self.piop_address[19]]) <= 0x01ff;
+        let is_precompile = self.piop_address[..18].iter().all(|&b| b == 0)
+            && u16::from_be_bytes([self.piop_address[18], self.piop_address[19]]) <= 0x01ff;
         if is_zero || is_precompile {
             return Err(InteropError::VerifierPrecheckFailed(
                 "PIOP address cannot be zero or a precompile".to_string(),
@@ -323,16 +323,16 @@ pub fn compute_canonical_signing_hash(
         ProtocolDialect::LeanPcsDraftPr15 => b"eip8141/leanpcs-pr15/sig-hash/v1",
         ProtocolDialect::EthrexEip8288Candidate => b"eip8141/ethrex-eip8288/sig-hash/v1",
     };
-    h.update(&(dialect_tag.len() as u16).to_be_bytes());
+    h.update((dialect_tag.len() as u16).to_be_bytes());
     h.update(dialect_tag);
     h.update(tx.chain_id.to_be_bytes());
     h.update(tx.nonce_key);
     h.update(tx.nonce_seq.to_be_bytes());
     h.update(tx.sender);
     h.update(tx.recipient);
-    h.update(&(tx.value_wei.len() as u16).to_be_bytes());
+    h.update((tx.value_wei.len() as u16).to_be_bytes());
     h.update(tx.value_wei.as_bytes());
-    h.update(&(tx.calldata.len() as u32).to_be_bytes());
+    h.update((tx.calldata.len() as u32).to_be_bytes());
     h.update(&tx.calldata);
     h.update(tx.max_fee_per_gas.to_be_bytes());
     h.update(tx.max_priority_fee_per_gas.to_be_bytes());
@@ -341,13 +341,13 @@ pub fn compute_canonical_signing_hash(
     // EIPs#12502: signature hash commits to signature byte length.
     h.update(tx.signature_byte_length.to_be_bytes());
     // Commit to exact frame order.
-    h.update(&(tx.frame_order.len() as u16).to_be_bytes());
+    h.update((tx.frame_order.len() as u16).to_be_bytes());
     for frame in &tx.frame_order {
-        h.update(&(frame.len() as u16).to_be_bytes());
+        h.update((frame.len() as u16).to_be_bytes());
         h.update(frame.as_bytes());
     }
     if let Some(vid) = &spec.verifier_id_hex {
-        h.update(&(vid.len() as u16).to_be_bytes());
+        h.update((vid.len() as u16).to_be_bytes());
         h.update(vid.as_bytes());
     }
     h.update(deps_hash);

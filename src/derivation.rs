@@ -271,9 +271,7 @@ impl StatefulReservationLedger {
             )));
         }
         let budget = *self.max_budget.get(key_id).ok_or_else(|| {
-            InteropError::StatefulReservationRequired(format!(
-                "unregistered stateful key {key_id}"
-            ))
+            InteropError::StatefulReservationRequired(format!("unregistered stateful key {key_id}"))
         })?;
         let next = self.next_index.entry(key_id.to_string()).or_insert(0);
         if *next >= budget {
@@ -365,9 +363,10 @@ fn build_info(
     info.push(purpose);
     info.extend_from_slice(&account.to_be_bytes());
     info.extend_from_slice(&len.to_be_bytes());
-    info.push(u8::try_from(name_bytes.len()).map_err(|_| {
-        InteropError::InvalidKeyType("key type exceeds 255 bytes".to_string())
-    })?);
+    info.push(
+        u8::try_from(name_bytes.len())
+            .map_err(|_| InteropError::InvalidKeyType("key type exceeds 255 bytes".to_string()))?,
+    );
     info.extend_from_slice(name_bytes);
     if let Some(t) = tail {
         info.extend_from_slice(t);
@@ -400,8 +399,7 @@ fn hkdf_expand_sha512(
     let mut okm = Zeroizing::new(Vec::with_capacity(target));
     let mut prev = Zeroizing::new(Vec::<u8>::new());
     for counter in 1..=n {
-        let mut mac =
-            <HmacSha512 as Mac>::new_from_slice(prk).expect("HMAC accepts 64-byte PRK");
+        let mut mac = <HmacSha512 as Mac>::new_from_slice(prk).expect("HMAC accepts 64-byte PRK");
         mac.update(&prev);
         mac.update(info);
         mac.update(&[counter as u8]);
@@ -418,8 +416,7 @@ fn hkdf_expand_sha512(
 mod tests {
     use super::*;
 
-    const TEST_MNEMONIC: &str =
-        "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+    const TEST_MNEMONIC: &str = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 
     #[test]
     fn erc8499_derivation_is_deterministic_and_isolated_by_account_and_type() {
@@ -448,10 +445,17 @@ mod tests {
             root.derive_stateful_seed(0, "SLH-DSA-SHA2-128s", 48, &[1u8; 32], &[2u8; 32])
                 .is_err()
         );
-        assert!(root.derive_stateless_seed(0, "my-custom-scheme", 48).is_err());
         assert!(
-            root.derive_for_profile(&DerivationProfile::erc8499_stateful_few_time_test(), 0, None)
+            root.derive_stateless_seed(0, "my-custom-scheme", 48)
                 .is_err()
+        );
+        assert!(
+            root.derive_for_profile(
+                &DerivationProfile::erc8499_stateful_few_time_test(),
+                0,
+                None
+            )
+            .is_err()
         );
     }
 

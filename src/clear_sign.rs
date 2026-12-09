@@ -39,7 +39,10 @@ pub struct ClearSigningRecord {
 }
 
 impl ClearSigningRecord {
-    pub fn bind(intent: HumanReadableIntent, envelope: &DependencyEnvelope) -> Result<Self, InteropError> {
+    pub fn bind(
+        intent: HumanReadableIntent,
+        envelope: &DependencyEnvelope,
+    ) -> Result<Self, InteropError> {
         if intent.chain_id != envelope.tx.chain_id {
             return Err(InteropError::ReviewMutationDetected(format!(
                 "reviewed chain_id {} != envelope chain_id {}",
@@ -95,7 +98,7 @@ pub fn compute_local_clear_signing_digest(
         serde_json::to_vec(intent).expect("HumanReadableIntent serialization is infallible");
     let mut h = Keccak256::new();
     h.update(b"cloak/clear-signing-audit/v1:");
-    h.update(&(encoded_intent.len() as u32).to_be_bytes());
+    h.update((encoded_intent.len() as u32).to_be_bytes());
     h.update(&encoded_intent);
     h.update(canonical_signing_hash);
     h.finalize().into()
